@@ -23,21 +23,21 @@ export function registerFunctions() {
 
 
     Handlebars.registerHelper('fieldOrInput', function(name, options) {
-        if(typeof name == "object")
-        {
-        name = name.string;
+        if(typeof name == "object") {
+            name = name.string;
         }
 
         const value = options.hash.value ?? (foundry.utils.getProperty(options.data.root,name)??"") ;
         
         if(options.data.root.isVerrou) {
-        return new Handlebars.SafeString('<span class="field-value">' + value + '</span>');
+            return new Handlebars.SafeString('<span class="field-value">' + value + '</span>');
         } else { 
-        if(options.hasOwnProperty("fn"))
-        {
-            return options.fn();  
-        }
-        return  new Handlebars.SafeString('<input type="' + (options.hash.type??"text") + '" name="' + name + '" value="' + value + '" class="'+(options.hash.class??"")+'" placeholder="'+(options.hash.placeholder??"")+'"/>');
+            if(options.hasOwnProperty("fn"))
+            {
+                return options.fn();  
+            }
+            
+            return  new Handlebars.SafeString('<input type="' + (options.hash.type??"text") + '" name="' + name + '" value="' + value + '" class="'+(options.hash.class??"")+'" placeholder="'+(options.hash.placeholder??"")+'"/>');
         }    
     });
 
@@ -52,5 +52,12 @@ export function registerFunctions() {
     Handlebars.registerHelper("array", function(...args) {
         args.pop();
         return args;
+    });
+
+    Handlebars.registerHelper("callMethod", function(obj, methodName, ...args) {
+        if (obj && typeof obj[methodName] === "function") {
+            return obj[methodName](...args);
+        }
+        return "";
     });
 }
