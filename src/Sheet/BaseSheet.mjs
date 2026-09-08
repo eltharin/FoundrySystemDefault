@@ -1,4 +1,4 @@
-import {SystemConsts} from "../../SystemConsts.mjs";
+import {SystemConsts} from "../../../src/SystemConsts.mjs";
 
 
 export function BaseSheet(BaseApplication) {
@@ -50,7 +50,7 @@ export function BaseSheet(BaseApplication) {
 
             for ( const [groupId, groupData] of Object.entries(this.constructor.TABS) ) {
                 context.tabs[groupId] = { content: this._prepareTabs(groupId), html: ""};
-                context.tabs[groupId].html = await foundry.applications.handlebars.renderTemplate(groupData.template ?? SystemConsts.TEMPLATES_PATH + "/../src/SystemBase/templates/tabs.hbs", {
+                context.tabs[groupId].html = await foundry.applications.handlebars.renderTemplate(groupData.template ?? SystemConsts.TEMPLATES_PATH + "/../systemBase/templates/tabs.hbs", {
                     id: groupId,
                     ...groupData,
                     tabs: context.tabs[groupId].content,

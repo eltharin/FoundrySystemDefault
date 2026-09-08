@@ -1,4 +1,4 @@
-import * as system  from "../../_helpers.mjs";
+import * as system  from "../../../src/_helpers.mjs";
 import {DynamicChatMessage} from "./DynamicChatMessage.mjs";
 
 

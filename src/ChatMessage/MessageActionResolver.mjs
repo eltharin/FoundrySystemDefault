@@ -1,4 +1,4 @@
-import * as system  from "../_helpers.mjs";
+import * as system  from "../../src/_helpers.mjs";
 
 export class MessageActionResolver {
     static actions = {

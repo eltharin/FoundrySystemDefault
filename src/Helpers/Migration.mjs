@@ -1,4 +1,4 @@
-import { SystemConsts } from "../../SystemConsts.mjs";
+import { SystemConsts } from "../../../src/SystemConsts.mjs";
 
 
 export function register(migrationClass, emulatedSystemVersion = null) {
