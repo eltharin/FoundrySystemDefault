@@ -1,79 +1,72 @@
 import * as system  from "../../_helpers.mjs";
+import { DynamicChatMessageManager } from "./DynamicChatMessageManager.mjs";
 
 
 
 
-export class DynamicChatMessage {
+export class DynamicChatMessage
+{
+    static TEMPLATE = null;
+    static ACTIONS = {};
     
-    /**
-     * 1. Crée et publie le message dans le chat
-     */
-    static async creerMessage(titre, valeurInitiale = 0) {
+    _data = {};
+    
+    constructor(args){
+        console.log(foundry.utils.deepClone(args));
+        this._data = args;
+        console.log(args);
+    }
 
-        // Créer le document ChatMessage
+    static async creerMessage(params, speaker) 
+    {
+        console.log(foundry.utils.deepClone(params))
         return ChatMessage.create({
             content: "",
-            user: game.user.id,
+            speaker: speaker,
             flags: {
                 // On stocke l'état dans les flags pour qu'il persiste à la reconnexion
                 [system.Consts.SYSTEMID]: {
                     dynamicMessage: {
-                        data: {
-                            titre: titre,
-                            valeur: valeurInitiale
-                        },
+                        type: DynamicChatMessageManager.getRegistered(this),
+                        data: params,
                     }
                 }
             }
         });
+    }
 
-}
+    async update(data)
+    {
+        console.log(data);
+        this._message.setFlag(system.Consts.SYSTEMID,"dynamicMessage.data", data);
+    }
 
-    /**
-     * 2. Attache les écouteurs d'événements (appelé par le Hook)
-     */
-    static async activerEcouteurs(message, html, data) {
-        // Vérifier si ce message nous appartient
-        const flags = message.getFlag(system.Consts.SYSTEMID, "dynamicMessage");
-        if (!flags) return;
+    async render(html, message, data)
+    {
+        html.querySelector('.message-content').innerHTML = await foundry.applications.handlebars.renderTemplate(this.constructor.TEMPLATE, await this.getContext(html, message, data));
 
-        console.log(flags.data);
-        html.innerHTML = await foundry.applications.handlebars.renderTemplate(system.Consts.TEMPLATES_PATH + "/chat-dynamique.hbs", flags.data);
-console.log(html)
-        // Écouter tous les boutons ayant un data-action
-        html.querySelectorAll('button[data-action]').forEach(bouton => {
-            console.log(bouton);
-            bouton.addEventListener('click', (event) => this._surClicBouton(event, message));
+        html.querySelectorAll('[data-action]').forEach(bouton => {
+            if(bouton.dataset.action in this.constructor.ACTIONS)
+            {
+                bouton.addEventListener('click',async (event) => {
+                    console.log(event.target, event.target.dataset.action, this.constructor.ACTIONS, this.constructor.ACTIONS[event.target.dataset.action]);
+                    
+                    const action = this.constructor.ACTIONS[event.target.dataset.action].bind(this);
+                    action(event, message);
+
+                    if(this._data !== message.getFlag(system.Consts.SYSTEMID,"dynamicMessage.data"))
+                    {
+                        message.setFlag(system.Consts.SYSTEMID,"dynamicMessage.data", this._data);
+                    }
+                    
+                    console.log(this._data);
+                });
+            }
         });
-        
+
+        this.onRender(html, message, data);
     }
 
-    /**
-     * 3. Gère l'action du clic et met à jour le message
-     */
-    static async _surClicBouton(event, message) {
-        event.preventDefault();
-        console.log("coucou");
-        // Sécurité : vérifier qui a le droit de cliquer (ex: seulement le GM ou le propriétaire)
-        if (!game.user.isGM) {
-            return ui.notifications.warn("Seul le MJ peut interagir avec ce message.");
-        }
-
-        const action = event.currentTarget.dataset.action;
-        let valeurActuelle = message.getFlag(system.Consts.SYSTEMID, "dynamicMessage.data.valeur") || 0;
-
-        // Logique selon le bouton cliqué
-        switch (action) {
-            case "augmenter":
-                valeurActuelle++;
-                break;
-            case "diminuer":
-                valeurActuelle--;
-                break;
-        }
-
-        // Mettre à jour les données (Flags)
-        await message.setFlag(system.Consts.SYSTEMID,"dynamicMessage.data.valeur", valeurActuelle);
-
-    }
+    async getContext(html, message, data) { return {}; }
+    async onRender(html, message, data) {}
 }
