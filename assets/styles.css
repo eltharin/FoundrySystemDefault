@@ -1,35 +1,69 @@
-.system-sheet .flexrow {
-    display:flex;
-    flex-direction: row;
-    gap: 5px;
-}
+.system-sheet {
 
-.system-sheet [data-action] {
-    cursor: pointer;
-}
+    .flexrow {
+        display:flex;
+        flex-direction: row;
+        gap: 5px;
+    }
 
-.system-sheet textarea {
-    width: 100%;
-}
+    [data-action] {
+        cursor: pointer;
+    }
 
-.system-sheet .button {
-    width: 100%;
-    padding : 2px;
-    text-align : center;
-    border: 1px solid lightgrey;
-}
+    textarea {
+        width: 100%;
+    }
 
-.system-sheet .button:hover {
-    background-color: grey;
-}
+    .button {
+        width: 100%;
+        padding : 2px;
+        text-align : center;
+        border: 1px solid lightgrey;
+    }
 
-.system-sheet .flexcols {
-    display:flex;
-    flex-direction: row;
-    align-items: flex-end;
-    gap: 5px;
+    .button:hover {
+        background-color: grey;
+    }
 
-    > * {
-        flex: 1 1 1px;
+    .flexcols {
+        display:flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 5px;
+
+        > * {
+            flex: 1 1 1px;
+        }
+
+        > .field ~ .field{
+            margin-top:0px;
+        }
+    }
+
+
+    .add_button{
+        --img-bg-url: url("../../assets/pics/plus.svg");
+            
+    }
+
+    .button_image{
+        position:relative;
+        --img-margin:4px;
+        --img-bg-color: var(--color-text-emphatic);
+        
+        &::after{
+            content:"";
+            position:absolute;
+            top: var(--img-margin);
+            left: var(--img-margin);
+            right: var(--img-margin);
+            bottom: var(--img-margin);
+            background-color: var(--img-bg-color);
+            mask: var(--img-bg-url) no-repeat center / contain;
+            -webkit-mask: var(--img-bg-url) no-repeat center / contain;
+        }
+   
     }
 }
+
+    

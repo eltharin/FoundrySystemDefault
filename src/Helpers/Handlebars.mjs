@@ -13,6 +13,10 @@ export function registerFunctions() {
     Handlebars.registerHelper('getTemplate', function(subPath) {
         return game.i18n.localize(SystemConsts.TEMPLATES_PATH + "/" + subPath);
     });
+    
+    Handlebars.registerHelper('getAssets', function(subPath) {
+        return game.i18n.localize(SystemConsts.ASSETS_PATH + "/" + subPath);
+    });
 
     Handlebars.registerHelper('times', function(n, block) {
         var accum = '';
