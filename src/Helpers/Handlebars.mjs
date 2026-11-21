@@ -25,6 +25,23 @@ export function registerFunctions() {
         return accum;
     });
 
+    Handlebars.registerHelper('ifIn', function(elem, list, options) {
+        console.log(elem, list)
+        if(list.indexOf(elem) > -1) {
+            return options.fn(this);
+        }
+        return options.inverse(this);
+    });
+
+    Handlebars.registerHelper('array', function() {
+        return Array.prototype.slice.call(arguments, 0, -1);
+    });
+    
+
+    Handlebars.registerHelper('malus', function(val) {
+        return (val > 0 ? "-" : "+") + " " + val;
+    });
+
 
     Handlebars.registerHelper('fieldOrInput', function(name, options) {
         if(typeof name == "object") {
